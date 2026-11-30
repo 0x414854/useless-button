@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
+import { createSupabaseServerClient } from "@/utils/supabase/supabase-admin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -17,11 +18,8 @@ const supabase =
       })
     : null;
 
-// Protection temporaire par navigateur.
-// Chaque browserId possède son propre cooldown.
-const recentClicks = new Map();
-const COOLDOWN_MS = 100;
-const MAX_TRACKED_BROWSERS = 10_000;
+const authUserCache = new Map();
+const AUTH_CACHE_MS = 60_000;
 
 function jsonError(message, status) {
   return NextResponse.json(
@@ -47,13 +45,18 @@ function isValidUuid(value) {
   );
 }
 
-export async function GET() {
+export async function GET(request) {
   if (!supabase) {
     return jsonError("Configuration Supabase manquante.", 500);
   }
 
+  const browserId = request.nextUrl.searchParams.get("browserId");
+  if (browserId && !isValidUuid(browserId)) {
+    return jsonError("Identifiant de navigateur invalide.", 400);
+  }
+
   const { data, error } = await supabase
-    .schema("useless")
+    .schema("useless_button")
     .rpc("get_global_clicks");
 
   if (error) {
@@ -61,8 +64,26 @@ export async function GET() {
     return jsonError("Impossible de lire le compteur.", 500);
   }
 
+  let browserTotal = null;
+  if (browserId) {
+    const { data: visitor, error: visitorError } = await supabase
+      .schema("useless_button")
+      .from("visitors")
+      .select("total_clicks")
+      .eq("browser_id", browserId)
+      .maybeSingle();
+
+    if (visitorError) {
+      console.error("Erreur lecture compteur navigateur:", visitorError.message);
+      return jsonError("Impossible de lire le compteur du navigateur.", 500);
+    }
+
+    browserTotal =
+      visitor?.total_clicks == null ? null : Number(visitor.total_clicks);
+  }
+
   return NextResponse.json(
-    { total: Number(data) },
+    { total: Number(data), browserTotal },
     { headers: { "Cache-Control": "no-store" } },
   );
 }
@@ -90,36 +111,49 @@ export async function POST(request) {
     return jsonError("Identifiant de navigateur invalide.", 400);
   }
 
-  const now = Date.now();
-  const lastClick = recentClicks.get(browserId) ?? 0;
-
-  if (now - lastClick < COOLDOWN_MS) {
-    return jsonError("Un peu de patience entre deux clics.", 429);
-  }
-
-  // Éviter que la Map grandisse indéfiniment.
-  if (
-    !recentClicks.has(browserId) &&
-    recentClicks.size >= MAX_TRACKED_BROWSERS
-  ) {
-    return jsonError("Trop de requêtes. Réessaie plus tard.", 503);
-  }
-
-  recentClicks.set(browserId, now);
-
   const headerCountry = request.headers.get("x-vercel-ip-country");
   const countryCode =
     headerCountry && /^[A-Za-z]{2}$/.test(headerCountry)
       ? headerCountry.toUpperCase()
       : null;
 
-  const { data, error } = await supabase.schema("useless").rpc("record_click", {
-    p_browser_id: browserId,
-    p_country_code: countryCode,
-  });
+  const authCookieKey = request.headers.get("cookie") || "anonymous";
+  const cachedAuth = authUserCache.get(authCookieKey);
+  let userId = null;
+
+  if (cachedAuth && cachedAuth.expiresAt > Date.now()) {
+    userId = cachedAuth.userId;
+  } else {
+    const authClient = await createSupabaseServerClient();
+    const { data: authData } = await authClient.auth.getUser();
+    userId = authData.user?.id || null;
+    authUserCache.set(authCookieKey, {
+      userId,
+      expiresAt: Date.now() + AUTH_CACHE_MS,
+    });
+
+    if (authUserCache.size > 10_000) {
+      const oldestKey = authUserCache.keys().next().value;
+      authUserCache.delete(oldestKey);
+    }
+  }
+
+  const { data, error } = userId
+    ? await supabase
+        .schema("useless_button")
+        .rpc("record_account_click", {
+          p_browser_id: browserId,
+          p_country_code: countryCode,
+          p_user_id: userId,
+        })
+    : await supabase
+        .schema("useless_button")
+        .rpc("record_click", {
+          p_browser_id: browserId,
+          p_country_code: countryCode,
+        });
 
   if (error) {
-    recentClicks.delete(browserId);
     console.error("Erreur incrémentation:", error.message);
     return jsonError("Le clic n'a pas pu être enregistré.", 500);
   }
@@ -127,7 +161,8 @@ export async function POST(request) {
   return NextResponse.json(
     {
       total: Number(data.global_total),
-      userTotal: Number(data.user_total),
+      browserTotal: Number(data.user_total),
+      accountTotal: Number(data.account_total),
       dailyTotal: Number(data.daily_total),
     },
     { headers: { "Cache-Control": "no-store" } },

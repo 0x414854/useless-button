@@ -1,0 +1,297 @@
+.root {
+  position: relative;
+  isolation: isolate;
+  background: var(--skin-bg, var(--accent, transparent));
+  color: var(--skin-color, #fff);
+  opacity: var(--skin-opacity, 1);
+}
+
+.decorations {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.decoration {
+  position: absolute;
+  display: block;
+  transform: translate(-50%, -50%);
+  font-size: var(--decoration-size);
+  font-style: normal;
+  line-height: 1;
+  text-shadow: 0 2px 8px rgb(0 0 0 / 28%);
+}
+
+.decoration > span {
+  display: inline-block;
+  animation: decorationFloat var(--decoration-speed) ease-in-out infinite;
+}
+
+.icon {
+  position: absolute;
+  z-index: 2;
+  display: block;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.iconMotion,
+.primaryText,
+.secondaryText {
+  position: relative;
+  z-index: 3;
+}
+
+.iconMotion {
+  display: inline-block;
+}
+
+.iconImage {
+  display: block;
+  width: 1em;
+  height: 1em;
+  object-fit: contain;
+}
+
+.primaryText,
+.secondaryText {
+  pointer-events: none;
+}
+
+.hoverText,
+.afterClickText {
+  display: none;
+  position: relative;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.root[data-skin-has-hover-text="true"]:not([data-skin-clicked="true"]):hover .primaryText,
+.root[data-skin-has-hover-text="true"]:not([data-skin-clicked="true"]):hover .secondaryText {
+  display: none;
+}
+
+.root[data-skin-has-hover-text="true"]:not([data-skin-clicked="true"]):hover .hoverText,
+.root[data-skin-clicked="true"] .afterClickText {
+  display: inline;
+}
+
+.root[data-skin-clicked="true"] .primaryText,
+.root[data-skin-clicked="true"] .secondaryText,
+.root[data-skin-clicked="true"] .hoverText {
+  display: none;
+}
+
+.root[data-skin-animation="pulse"],
+.animatedTarget[data-skin-animation="pulse"] {
+  animation: skinPulse var(--skin-animation-duration, 1s) ease-in-out infinite;
+}
+
+.root[data-skin-animation="float"],
+.animatedTarget[data-skin-animation="float"] {
+  animation: skinFloat var(--skin-animation-duration, 2s) ease-in-out infinite;
+}
+
+.root[data-skin-animation="wobble"],
+.animatedTarget[data-skin-animation="wobble"] {
+  animation: skinWobble var(--skin-animation-duration, 1.2s) ease-in-out infinite;
+}
+
+.root[data-skin-animation="spin"],
+.animatedTarget[data-skin-animation="spin"] {
+  animation: skinSpin var(--skin-animation-duration, 2s) linear infinite;
+}
+
+.root[data-skin-animation="shake"],
+.animatedTarget[data-skin-animation="shake"] {
+  animation: skinShake var(--skin-animation-duration, 0.5s) ease-in-out infinite;
+}
+
+.root[data-skin-animation="bounce"],
+.animatedTarget[data-skin-animation="bounce"] {
+  animation: skinBounce var(--skin-animation-duration, 1s) ease-in-out infinite;
+}
+
+.root[data-skin-animation="swing"],
+.animatedTarget[data-skin-animation="swing"] {
+  animation: skinSwing var(--skin-animation-duration, 1.5s) ease-in-out infinite;
+}
+
+.root[data-skin-animation="neon"],
+.animatedTarget[data-skin-animation="neon"] {
+  animation: skinNeon var(--skin-animation-duration, 1.5s) ease-in-out infinite;
+}
+
+.root[data-skin-animation="glow"],
+.animatedTarget[data-skin-animation="glow"] {
+  animation: skinGlow var(--skin-animation-duration, 2s) ease-in-out infinite;
+}
+
+.root[data-skin-animation="breathing"],
+.animatedTarget[data-skin-animation="breathing"] {
+  animation: skinBreathing var(--skin-animation-duration, 2.5s) ease-in-out infinite;
+}
+
+.root[data-skin-animation="heartbeat"],
+.animatedTarget[data-skin-animation="heartbeat"] {
+  animation: skinHeartbeat var(--skin-animation-duration, 1.3s) ease-in-out infinite;
+}
+
+.root[data-skin-animation="flash"],
+.animatedTarget[data-skin-animation="flash"] {
+  animation: skinFlash var(--skin-animation-duration, 1.2s) ease-in-out infinite;
+}
+
+.root[data-skin-animation="rainbow"],
+.animatedTarget[data-skin-animation="rainbow"] {
+  animation: skinRainbow var(--skin-animation-duration, 4s) linear infinite;
+}
+
+.root[data-skin-animation="wave"],
+.animatedTarget[data-skin-animation="wave"] {
+  animation: skinWave var(--skin-animation-duration, 2.5s) ease-in-out infinite;
+}
+
+.root[data-skin-animation="gradient-shift"],
+.root[data-gradient-animation="shift"] {
+  background-size: 200% 200%;
+  animation: skinGradientShift var(--skin-gradient-duration, 3s) ease-in-out infinite;
+}
+
+.root[data-skin-animation="pulse"][data-gradient-animation="shift"] {
+  animation: skinPulse var(--skin-animation-duration, 1s) ease-in-out infinite, skinGradientShift var(--skin-gradient-duration, 3s) ease-in-out infinite;
+}
+
+.root[data-skin-animation="float"][data-gradient-animation="shift"] {
+  animation: skinFloat var(--skin-animation-duration, 2s) ease-in-out infinite, skinGradientShift var(--skin-gradient-duration, 3s) ease-in-out infinite;
+}
+
+.root[data-skin-animation="wobble"][data-gradient-animation="shift"] {
+  animation: skinWobble var(--skin-animation-duration, 1.2s) ease-in-out infinite, skinGradientShift var(--skin-gradient-duration, 3s) ease-in-out infinite;
+}
+
+.root[data-skin-animation="spin"][data-gradient-animation="shift"] {
+  animation: skinSpin var(--skin-animation-duration, 2s) linear infinite, skinGradientShift var(--skin-gradient-duration, 3s) ease-in-out infinite;
+}
+
+.root[data-skin-animation="shake"][data-gradient-animation="shift"] {
+  animation: skinShake var(--skin-animation-duration, 0.5s) ease-in-out infinite, skinGradientShift var(--skin-gradient-duration, 3s) ease-in-out infinite;
+}
+
+.root[data-skin-animation="bounce"][data-gradient-animation="shift"] {
+  animation: skinBounce var(--skin-animation-duration, 1s) ease-in-out infinite, skinGradientShift var(--skin-gradient-duration, 3s) ease-in-out infinite;
+}
+
+.root[data-skin-animation="swing"][data-gradient-animation="shift"] {
+  animation: skinSwing var(--skin-animation-duration, 1.5s) ease-in-out infinite, skinGradientShift var(--skin-gradient-duration, 3s) ease-in-out infinite;
+}
+
+.root[data-skin-animation="neon"][data-gradient-animation="shift"] {
+  animation: skinNeon var(--skin-animation-duration, 1.5s) ease-in-out infinite, skinGradientShift var(--skin-gradient-duration, 3s) ease-in-out infinite;
+}
+
+.root[data-skin-animation="glow"][data-gradient-animation="shift"] {
+  animation: skinGlow var(--skin-animation-duration, 2s) ease-in-out infinite, skinGradientShift var(--skin-gradient-duration, 3s) ease-in-out infinite;
+}
+
+.root[data-skin-animation="breathing"][data-gradient-animation="shift"] {
+  animation: skinBreathing var(--skin-animation-duration, 2.5s) ease-in-out infinite, skinGradientShift var(--skin-gradient-duration, 3s) ease-in-out infinite;
+}
+
+.root[data-skin-animation="heartbeat"][data-gradient-animation="shift"] {
+  animation: skinHeartbeat var(--skin-animation-duration, 1.3s) ease-in-out infinite, skinGradientShift var(--skin-gradient-duration, 3s) ease-in-out infinite;
+}
+
+.root[data-skin-animation="flash"][data-gradient-animation="shift"] {
+  animation: skinFlash var(--skin-animation-duration, 1.2s) ease-in-out infinite, skinGradientShift var(--skin-gradient-duration, 3s) ease-in-out infinite;
+}
+
+.root[data-skin-animation="rainbow"][data-gradient-animation="shift"] {
+  animation: skinRainbow var(--skin-animation-duration, 4s) linear infinite, skinGradientShift var(--skin-gradient-duration, 3s) ease-in-out infinite;
+}
+
+.root[data-skin-animation="wave"][data-gradient-animation="shift"] {
+  animation: skinWave var(--skin-animation-duration, 2.5s) ease-in-out infinite, skinGradientShift var(--skin-gradient-duration, 3s) ease-in-out infinite;
+}
+
+@keyframes skinPulse {
+  50% { transform: scale(0.94); }
+}
+
+@keyframes skinFloat {
+  50% { transform: translateY(-12px); }
+}
+
+@keyframes skinWobble {
+  25% { transform: rotate(-4deg); }
+  75% { transform: rotate(4deg); }
+}
+
+@keyframes skinSpin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes skinShake {
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+@keyframes skinBounce {
+  50% { transform: translateY(-18px); }
+}
+
+@keyframes skinSwing {
+  25% { transform: rotate(-8deg); }
+  75% { transform: rotate(8deg); }
+}
+
+@keyframes skinNeon {
+  50% { filter: brightness(1.25) drop-shadow(0 0 8px currentColor); }
+}
+
+@keyframes skinGlow {
+  50% { filter: brightness(1.15); }
+}
+
+@keyframes skinBreathing {
+  50% { transform: scale(1.08); }
+}
+
+@keyframes skinHeartbeat {
+  20%, 40% { transform: scale(0.92); }
+  30%, 50% { transform: scale(1); }
+}
+
+@keyframes skinFlash {
+  50% { opacity: 0.45; }
+}
+
+@keyframes skinRainbow {
+  to { filter: hue-rotate(360deg); }
+}
+
+@keyframes skinWave {
+  25% { transform: translateY(-4px) rotate(-2deg); }
+  75% { transform: translateY(4px) rotate(2deg); }
+}
+
+@keyframes skinGradientShift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes decorationFloat {
+  50% { transform: translateY(-5px) rotate(4deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root,
+  .animatedTarget,
+  .decoration > span {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
