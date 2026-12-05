@@ -166,6 +166,7 @@
   max-width: 1650px;
   padding: 34px 38px;
   margin: 0 auto;
+  z-index: 100;
 }
 
 .topbar {

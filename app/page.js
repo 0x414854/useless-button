@@ -15,6 +15,10 @@ const SKIN_RARITY_ORDER = {
 };
 
 const LEADERBOARD_TABS = ["accounts", "daily", "countries"];
+const MESSAGE_HISTORY_LIMIT = 15;
+const STORY_INTRO_LENGTH = 24;
+const PREVIOUS_STORY_INTRO_LENGTH = 20;
+const CLICK_SOUNDS = ["/audio/testSound.mp3"];
 
 function isSeasonalSkin(skin) {
   const config = skin.config || {};
@@ -94,19 +98,80 @@ function getCountryName(code, language, unknownCountry) {
   }
 }
 
-function getBrowserId() {
+function loadMessageState(browserId, isNewBrowser = false) {
+  const storageKey = `useless-message-state:${browserId}`;
+  const defaultState = {
+    storyIndex: isNewBrowser ? 0 : STORY_INTRO_LENGTH,
+    recentMessages: [],
+  };
+
+  try {
+    const saved = window.localStorage.getItem(storageKey);
+    if (saved) {
+      const state = JSON.parse(saved);
+      if (
+        Number.isSafeInteger(state.storyIndex) &&
+        state.storyIndex >= 0 &&
+        Array.isArray(state.recentMessages)
+      ) {
+        return {
+          storyIndex:
+            state.storyIndex >= PREVIOUS_STORY_INTRO_LENGTH
+              ? STORY_INTRO_LENGTH
+              : Math.min(state.storyIndex, STORY_INTRO_LENGTH),
+          recentMessages: state.recentMessages
+            .filter(
+              (message) =>
+                typeof message?.id === "string" &&
+                typeof message?.text === "string",
+            )
+            .slice(-MESSAGE_HISTORY_LIMIT),
+        };
+      }
+    }
+
+    window.localStorage.setItem(storageKey, JSON.stringify(defaultState));
+  } catch {}
+
+  return defaultState;
+}
+
+function saveMessageState(browserId, state) {
+  try {
+    window.localStorage.setItem(
+      `useless-message-state:${browserId}`,
+      JSON.stringify(state),
+    );
+  } catch {}
+}
+
+function addMessageToHistory(recentMessages, id, text) {
+  const normalizedText = text.trim().normalize("NFC").toLocaleLowerCase();
+  return [
+    ...recentMessages,
+    { id, text: normalizedText },
+  ].slice(-MESSAGE_HISTORY_LIMIT);
+}
+
+function wasRecentlyShown(recentMessages, id, text) {
+  const normalizedText = text.trim().normalize("NFC").toLocaleLowerCase();
+  return recentMessages.some(
+    (message) => message.id === id || message.text === normalizedText,
+  );
+}
+
+function getBrowserIdentity() {
   const storageKey = "useless-browser-id";
 
   try {
     const saved = window.localStorage.getItem(storageKey);
-
     if (
       saved &&
       /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
         saved,
       )
     ) {
-      return saved;
+      return { id: saved, isNew: false };
     }
   } catch {}
 
@@ -120,43 +185,58 @@ function getBrowserId() {
     window.localStorage.setItem(storageKey, id);
   } catch {}
 
-  return id;
+  return { id, isNew: true };
 }
 
-// Sélectionne une punchline selon le nombre de clics.
-function getRandomMessage(messages, clicks) {
-  if (!messages || !Array.isArray(messages.initial)) {
+function getRandomMessage(messages, clicks, recentMessages) {
+  if (!messages) {
     return { text: null, type: "normal" };
   }
 
-  // Messages rares accessibles
-  const availableRare = (messages.rare || []).filter(
-    (message) => clicks >= message.clicks,
-  );
+  const availableRare = (messages.rare || [])
+    .map((message, index) => ({
+      id: `rare:${message.clicks}:${index}`,
+      text: message.text,
+      clicks: message.clicks,
+    }))
+    .filter(
+      (message) =>
+        clicks >= message.clicks &&
+        message.text?.trim() &&
+        !wasRecentlyShown(recentMessages, message.id, message.text),
+    );
 
-  // 3 % de chance d'obtenir un message rare
   if (availableRare.length > 0 && Math.random() < 0.03) {
     const randomIndex = Math.floor(Math.random() * availableRare.length);
 
     return {
-      text: availableRare[randomIndex].text,
+      ...availableRare[randomIndex],
       type: "rare",
     };
   }
 
-  // Messages classiques et débloqués
-  const available = [...messages.initial];
+  const available = [
+    ...(messages.initial || []).map((text, index) => ({
+      id: `initial:${index}`,
+      text,
+    })),
+    ...(messages.unlocks || [])
+      .filter((unlock) => clicks >= unlock.clicks)
+      .map((unlock) => ({
+        id: `unlock:${unlock.clicks}`,
+        text: unlock.text,
+      })),
+  ].filter(
+    (message) =>
+      message.text?.trim() &&
+      !wasRecentlyShown(recentMessages, message.id, message.text),
+  );
 
-  (messages.unlocks || []).forEach((unlock) => {
-    if (clicks >= unlock.clicks) {
-      available.push(unlock.text);
-    }
-  });
-
+  if (!available.length) return { text: null, type: "normal" };
   const randomIndex = Math.floor(Math.random() * available.length);
 
   return {
-    text: available[randomIndex] || null,
+    ...available[randomIndex],
     type: "normal",
   };
 }
@@ -201,6 +281,22 @@ export default function Home({ accountMode = false }) {
   const shownUnlockSkinIdsRef = useRef(new Set());
   const accountSkinClicksRef = useRef(0);
   const pendingClickRequestsRef = useRef(0);
+  const messageStateRef = useRef({
+    storyIndex: STORY_INTRO_LENGTH,
+    recentMessages: [],
+  });
+  const activeClickAudiosRef = useRef(new Set());
+
+  useEffect(
+    () => () => {
+      activeClickAudiosRef.current.forEach((audio) => {
+        audio.pause();
+        audio.currentTime = 0;
+      });
+      activeClickAudiosRef.current.clear();
+    },
+    [],
+  );
 
   const [popups, setPopups] = useState([]);
   const [leaderboards, setLeaderboards] = useState({
@@ -483,7 +579,12 @@ export default function Home({ accountMode = false }) {
 
       clicksRef.current = initialClicks;
       setClicks(initialClicks);
-      setBrowserId(getBrowserId());
+      const browserIdentity = getBrowserIdentity();
+      messageStateRef.current = loadMessageState(
+        browserIdentity.id,
+        browserIdentity.isNew,
+      );
+      setBrowserId(browserIdentity.id);
     } catch (error) {
       console.error("Initialisation du navigateur impossible:", error);
       setGlobalError(true);
@@ -610,6 +711,23 @@ export default function Home({ accountMode = false }) {
   async function handleClick() {
     if (!browserId) return;
 
+    if (CLICK_SOUNDS.length > 0) {
+      const sound =
+        CLICK_SOUNDS[Math.floor(Math.random() * CLICK_SOUNDS.length)];
+      const audio = new Audio(sound);
+      audio.preload = "auto";
+
+      const releaseAudio = () => activeClickAudiosRef.current.delete(audio);
+      audio.addEventListener("ended", releaseAudio, { once: true });
+      audio.addEventListener("error", releaseAudio, { once: true });
+      activeClickAudiosRef.current.add(audio);
+
+      audio.play().catch((error) => {
+        releaseAudio();
+        console.error(`Lecture du son de clic impossible (${sound}):`, error);
+      });
+    }
+
     const previousSkinClickTotal = accountSession
       ? Math.max(
           0,
@@ -716,6 +834,34 @@ export default function Home({ accountMode = false }) {
     } catch {}
 
     const messages = t.raw("messages");
+    const storyIndex = messageStateRef.current.storyIndex;
+    const storyText =
+      storyIndex < STORY_INTRO_LENGTH
+        ? messages.story?.[storyIndex]?.trim()
+        : "";
+    let nextMessageState = messageStateRef.current;
+
+    if (storyText) {
+      const storyId = `story:${storyIndex}`;
+      const alreadyShown = wasRecentlyShown(
+        nextMessageState.recentMessages,
+        storyId,
+        storyText,
+      );
+      if (!alreadyShown) addPopup(storyText);
+      nextMessageState = {
+        ...nextMessageState,
+        storyIndex: storyIndex + 1,
+        recentMessages: alreadyShown
+          ? nextMessageState.recentMessages
+          : addMessageToHistory(
+              nextMessageState.recentMessages,
+              storyId,
+              storyText,
+            ),
+      };
+    }
+
     const newlyUnlocked = (messages.unlocks || []).filter(
       (unlock) =>
         optimisticClicks >= unlock.clicks &&
@@ -727,11 +873,47 @@ export default function Home({ accountMode = false }) {
         unlockedMilestonesRef.current.add(unlock.clicks);
       });
       const randomIndex = Math.floor(Math.random() * newlyUnlocked.length);
-      addPopup(newlyUnlocked[randomIndex].text, "unlock");
-    } else {
-      const result = getRandomMessage(messages, optimisticClicks);
-      if (result.text) addPopup(result.text, result.type);
+      const unlockedMessage = newlyUnlocked[randomIndex];
+      const unlockId = `unlock:${unlockedMessage.clicks}`;
+      if (
+        unlockedMessage.text &&
+        !wasRecentlyShown(
+          nextMessageState.recentMessages,
+          unlockId,
+          unlockedMessage.text,
+        )
+      ) {
+        addPopup(unlockedMessage.text, "unlock");
+        nextMessageState = {
+          ...nextMessageState,
+          recentMessages: addMessageToHistory(
+            nextMessageState.recentMessages,
+            unlockId,
+            unlockedMessage.text,
+          ),
+        };
+      }
+    } else if (!storyText) {
+      const result = getRandomMessage(
+        messages,
+        optimisticClicks,
+        nextMessageState.recentMessages,
+      );
+      if (result.text) {
+        addPopup(result.text, result.type);
+        nextMessageState = {
+          ...nextMessageState,
+          recentMessages: addMessageToHistory(
+            nextMessageState.recentMessages,
+            result.id,
+            result.text,
+          ),
+        };
+      }
     }
+
+    messageStateRef.current = nextMessageState;
+    saveMessageState(browserId, nextMessageState);
 
     pendingClickRequestsRef.current += 1;
     try {
@@ -1973,7 +2155,9 @@ export default function Home({ accountMode = false }) {
                         : leaderboardTab === "accounts"
                           ? entry.label || `${leaderboardText.visitor} #${rank}`
                           : entry.label ||
-                            `${leaderboardText.visitor} #${rank}`;
+                              `${leaderboardText.visitor} #${
+                                entry.visitorNumber || rank
+                              }`;
 
                       const count = Number(entry.clicks) || 0;
                       const isViewer = isCurrentViewer(entry, rank);
@@ -1994,17 +2178,34 @@ export default function Home({ accountMode = false }) {
                           </span>
 
                           <span className={styles.leaderboardName}>
-                            {isCountryLeaderboard && (
-                              <span className={styles.countryCode}>
-                                {entry.countryCode}
+                            {isCountryLeaderboard ? (
+                              <span className={styles.leaderboardCountryInfo}>
+                                <span className={styles.leaderboardCountryTitle}>
+                                  <span className={styles.countryCode}>
+                                    {entry.countryCode}
+                                  </span>
+                                  {label}
+                                  {isViewer && (
+                                    <small className={styles.youLabel}>
+                                      {t("youLabel")}
+                                    </small>
+                                  )}
+                                </span>
+                                <small className={styles.countryVisitorCount}>
+                                  {t("leaderboard.countryVisitors", {
+                                    count: Number(entry.visitorCount) || 0,
+                                  })}
+                                </small>
                               </span>
-                            )}
-                            {label}
-
-                            {isViewer && (
-                              <small className={styles.youLabel}>
-                                {t("youLabel")}
-                              </small>
+                            ) : (
+                              <>
+                                {label}
+                                {isViewer && (
+                                  <small className={styles.youLabel}>
+                                    {t("youLabel")}
+                                  </small>
+                                )}
+                              </>
                             )}
                           </span>
 

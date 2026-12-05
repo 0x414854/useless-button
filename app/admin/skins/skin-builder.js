@@ -52,16 +52,19 @@ export default function SkinBuilder({ email }) {
     [saving, setSaving] = useState(false);
   const [previewClicked, setPreviewClicked] = useState(false);
   const previewClickTimeoutRef = useRef(null);
+
   async function loadSkins() {
     const r = await fetch("/api/admin/skins", { cache: "no-store" });
     const data = await r.json();
     if (r.ok) setSkins(data.skins || []);
     else setMessage(t("builder.loadError"));
   }
+
   useEffect(() => {
     loadSkins();
     return () => window.clearTimeout(previewClickTimeoutRef.current);
   }, []);
+
   function handlePreviewClick() {
     setPreviewClicked(true);
     window.clearTimeout(previewClickTimeoutRef.current);
@@ -70,6 +73,7 @@ export default function SkinBuilder({ email }) {
       SKIN_CLICK_FEEDBACK_MS,
     );
   }
+
   function update(path, value) {
     setConfig((current) => {
       const next = structuredClone(current),
@@ -300,7 +304,10 @@ export default function SkinBuilder({ email }) {
                       {skin.kind === "free" && skin.required_clicks > 0
                         ? `· ${new Intl.NumberFormat(locale).format(skin.required_clicks)} ${t("builder.clicksRequiredShort")}`
                         : ""}{" "}
-                      · {skin.active ? t("builder.published") : t("builder.hidden")}
+                      ·{" "}
+                      {skin.active
+                        ? t("builder.published")
+                        : t("builder.hidden")}
                     </small>
                   </div>
                   <div className={styles.skinActions}>
@@ -313,7 +320,9 @@ export default function SkinBuilder({ email }) {
                     </button>
                     <button
                       type="button"
-                      title={skin.active ? t("builder.hide") : t("builder.publish")}
+                      title={
+                        skin.active ? t("builder.hide") : t("builder.publish")
+                      }
                       onClick={() => setVisible(skin)}
                     >
                       {skin.active ? "◉" : "○"}
@@ -349,7 +358,9 @@ export default function SkinBuilder({ email }) {
               <div>
                 <div className={styles.panelTitle}>
                   <div>
-                    <p className={styles.sectionLabel}>{t("builder.presetEyebrow")}</p>
+                    <p className={styles.sectionLabel}>
+                      {t("builder.presetEyebrow")}
+                    </p>
                     <h2>{t("builder.startWithTheme")}</h2>
                   </div>
                   <select
@@ -374,7 +385,9 @@ export default function SkinBuilder({ email }) {
                     <button
                       type="button"
                       className={
-                        normalized.theme === theme.id ? styles.selectedTheme : ""
+                        normalized.theme === theme.id
+                          ? styles.selectedTheme
+                          : ""
                       }
                       key={theme.id}
                       onClick={() => applyTheme(theme)}
@@ -385,9 +398,7 @@ export default function SkinBuilder({ email }) {
                         }}
                       />
                       <strong>{t(`builder.catalog.themes.${theme.id}`)}</strong>
-                      <small>
-                        {t(`builder.categories.${theme.category}`)}
-                      </small>
+                      <small>{t(`builder.categories.${theme.category}`)}</small>
                     </button>
                   ))}
                 </div>
@@ -447,13 +458,13 @@ export default function SkinBuilder({ email }) {
                       value={normalized.category}
                       onChange={(e) => update("category", e.target.value)}
                     >
-                      {THEME_CATEGORIES.filter((category) => category !== "Toutes").map(
-                        (category) => (
-                          <option key={category} value={category}>
-                            {t(`builder.categories.${category}`)}
-                          </option>
-                        ),
-                      )}
+                      {THEME_CATEGORIES.filter(
+                        (category) => category !== "Toutes",
+                      ).map((category) => (
+                        <option key={category} value={category}>
+                          {t(`builder.categories.${category}`)}
+                        </option>
+                      ))}
                     </select>
                   </label>
                   <label>
@@ -515,9 +526,7 @@ export default function SkinBuilder({ email }) {
                             ? styles.selectedAnimation
                             : ""
                         }
-                        onClick={() =>
-                          update("animation.type", animation.id)
-                        }
+                        onClick={() => update("animation.type", animation.id)}
                         key={animation.id}
                       >
                         <strong>{name}</strong>
@@ -527,7 +536,8 @@ export default function SkinBuilder({ email }) {
                   })}
                 </div>
                 <label>
-                  {t("builder.duration")} <b>{normalized.animation.duration}s</b>
+                  {t("builder.duration")}{" "}
+                  <b>{normalized.animation.duration}s</b>
                   <input
                     type="range"
                     min="0.2"
@@ -689,7 +699,9 @@ export default function SkinBuilder({ email }) {
                       max="10000000"
                       step="1"
                       value={requiredClicks}
-                      onChange={(event) => setRequiredClicks(event.target.value)}
+                      onChange={(event) =>
+                        setRequiredClicks(event.target.value)
+                      }
                     />
                     <small>{t("builder.requiredClicksHelp")}</small>
                   </label>
@@ -733,7 +745,11 @@ export default function SkinBuilder({ email }) {
           <div className={styles.previewTools}>
             <span>{t("builder.hoverHint")}</span>
             <span>
-              {t.raw(`builder.catalog.animations.${normalized.animation.type}`)[0]}
+              {
+                t.raw(
+                  `builder.catalog.animations.${normalized.animation.type}`,
+                )[0]
+              }
             </span>
             <span>
               {normalized.gradient.enabled

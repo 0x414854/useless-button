@@ -12,13 +12,15 @@
   display: flex;
   flex-direction: column;
   color: var(--ink);
-  background:
+  background: #027648;
+
+  /* background:
     radial-gradient(
       ellipse at 50% 28%,
       rgba(240, 90, 58, 0.055),
       transparent 40%
     ),
-    var(--paper);
+    var(--paper); */
   overflow: hidden;
 }
 
@@ -72,6 +74,7 @@
   border: 1px solid var(--line);
   border-radius: 18px;
   background: rgba(255, 255, 255, 0.72);
+  z-index: 10;
 }
 .accountEyebrow {
   color: var(--accent);
@@ -496,6 +499,68 @@
 .button {
   width: min(64vw, var(--skin-width, 224px));
   aspect-ratio: var(--skin-aspect-ratio, 1);
+
+  border: 1px solid var(--accent-dark);
+  border-radius: var(--skin-radius, 50%);
+
+  background: var(--skin-bg, var(--accent));
+  color: var(--skin-color, #fff);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+
+  cursor: pointer;
+
+  transform: translateY(0) scale(1);
+
+  box-shadow:
+    var(--skin-shadow, 0 8px 0 var(--accent-dark)),
+    0 14px 28px rgba(0, 0, 0, 0.16);
+
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease,
+    filter 160ms ease;
+
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.button:hover:not(:disabled) {
+  background: var(--skin-hover-background, var(--skin-bg, var(--accent)));
+
+  transform: translateY(-3px) scale(var(--skin-hover-scale, 1))
+    rotate(var(--skin-hover-rotation, 0deg));
+
+  filter: brightness(var(--skin-hover-brightness, 1.05));
+
+  box-shadow: var(
+    --skin-hover-shadow,
+    0 12px 0 var(--accent-dark),
+    0 22px 40px rgba(0, 0, 0, 0.16)
+  );
+}
+
+.button:active:not(:disabled) {
+  transform: translateY(var(--skin-press-y, 8px))
+    scale(var(--skin-press-scale, 0.985))
+    rotate(var(--skin-press-rotation, 0deg));
+
+  box-shadow: var(--skin-press-shadow, 0 2px 0 var(--accent-dark));
+}
+
+.button:disabled {
+  cursor: wait;
+  opacity: min(0.8, var(--skin-opacity, 1));
+}
+
+/* .button {
+  width: min(64vw, var(--skin-width, 224px));
+  aspect-ratio: var(--skin-aspect-ratio, 1);
   border: 1px solid var(--accent-dark);
   border-radius: 50%;
   background: var(--skin-bg, var(--accent));
@@ -506,10 +571,14 @@
   justify-content: center;
   gap: 6px;
   cursor: pointer;
+  background: var(--skin-hover-background, #e94b2c);
+  transform: translateY(-2px) scale(var(--skin-hover-scale, 1))
+    rotate(var(--skin-hover-rotation, 0deg));
+  filter: brightness(var(--skin-hover-brightness, 1));
   box-shadow: var(
-    --skin-shadow,
-    0 10px 0 var(--accent-dark),
-    0 18px 35px rgba(198, 61, 36, 0.13)
+    --skin-hover-shadow,
+    0 12px 0 var(--accent-dark),
+    0 22px 40px rgba(198, 61, 36, 0.17)
   );
   transition:
     transform 120ms ease,
@@ -519,7 +588,7 @@
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
   user-select: none;
-}
+} */
 
 .button span {
   font-size: clamp(27px, 7vw, 36px);
@@ -533,7 +602,7 @@
   letter-spacing: 2px;
 }
 
-.button:hover:not(:disabled) {
+/* .button:hover:not(:disabled) {
   background: var(--skin-hover-background, #e94b2c);
   transform: translateY(-2px) scale(var(--skin-hover-scale, 1))
     rotate(var(--skin-hover-rotation, 0deg));
@@ -555,7 +624,7 @@
 .button:disabled {
   cursor: wait;
   opacity: min(0.8, var(--skin-opacity, 1));
-}
+} */
 
 .buttonFootnote {
   margin-top: 24px;
@@ -703,9 +772,9 @@
 .shareButton {
   margin-top: 22px;
   padding: 13px 19px;
-  border: 1px solid #d8d0c4;
+  border: 1px solid #fefefe;
   border-radius: 999px;
-  background: transparent;
+  background: #eee8dd;
   color: var(--ink);
   font: inherit;
   font-size: 12px;
@@ -718,7 +787,7 @@
 }
 
 .shareButton:hover:not(:disabled) {
-  background: #eee8dd;
+  background: white;
   border-color: #c9c0b3;
   transform: translateY(-1px);
 }
@@ -1265,6 +1334,7 @@
   width: 100%;
   margin-top: 54px;
   text-align: left;
+  z-index: 100;
 }
 
 .leaderboardHeading {
@@ -1399,6 +1469,25 @@
   font-size: 9px;
   font-weight: 900;
   letter-spacing: 0.5px;
+}
+
+.leaderboardCountryInfo {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.leaderboardCountryTitle {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.countryVisitorCount {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
 }
 
 .leaderboardScore {

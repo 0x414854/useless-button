@@ -1,0 +1,361 @@
+.christmas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  isolation: isolate;
+  /* background: #063b29; */
+}
+
+/* Image photographique */
+.background {
+  position: absolute;
+  inset: 0;
+  background-image: url("/images/christmas-background.png");
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  transform: scale(1.015);
+}
+
+/* Unifier les couleurs avec le vert sapin */
+.colorOverlay {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(2, 34, 23, 0.12) 0%,
+      rgba(2, 49, 31, 0.04) 45%,
+      rgba(2, 30, 21, 0.2) 100%
+    ),
+    radial-gradient(
+      ellipse at center,
+      transparent 25%,
+      rgba(0, 25, 16, 0.12) 100%
+    );
+}
+
+/* Assombrissement léger des bords */
+.vignette {
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 110px rgba(0, 0, 0, 0.22);
+}
+
+/* Neige au premier plan */
+.snow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.snowflake {
+  position: absolute;
+  top: -30px;
+  left: var(--left);
+
+  color: #fff;
+  font-family: Arial, sans-serif;
+  font-size: var(--size);
+  line-height: 1;
+
+  opacity: var(--opacity);
+  /* text-shadow: 0 0 8px rgba(255, 255, 255, 0.8); */
+
+  animation: snowfall var(--duration) linear infinite;
+  animation-delay: var(--delay);
+
+  will-change: transform;
+}
+/* .snow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.snowflake {
+  position: absolute;
+  top: -12px;
+  left: var(--left);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: #fff;
+  opacity: var(--opacity);
+  box-shadow: 0 0 7px rgba(255, 255, 255, 0.65);
+  animation: snowfall var(--duration) linear infinite;
+  animation-delay: var(--delay);
+} */
+
+@keyframes snowfall {
+  0% {
+    transform: translate3d(0, -10px, 0) rotate(0deg);
+  }
+
+  25% {
+    transform: translate3d(var(--drift), 25vh, 0) rotate(90deg);
+  }
+
+  50% {
+    transform: translate3d(0, 50vh, 0) rotate(180deg);
+  }
+
+  75% {
+    transform: translate3d(calc(var(--drift) * -1), 75vh, 0) rotate(270deg);
+  }
+
+  100% {
+    transform: translate3d(0, 110vh, 0) rotate(360deg);
+  }
+}
+
+/* Lueur dorée très subtile */
+.lightAtmosphere {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 15%,
+    rgba(255, 205, 105, 0.07),
+    transparent 55%
+  );
+  animation: atmosphereGlow 7s ease-in-out infinite alternate;
+}
+
+/* TEST */
+/* body {
+  height: 100vh;
+  margin: 0;
+  overflow: hidden;
+  background: linear-gradient(
+    to top,
+    #e4f5fc 0%,
+    #bfe8f9 50%,
+    #9fd8ef 51%,
+    #2ab0ed 100%
+  ); 
+  margin: 0;
+  padding: 0;
+  top: 0;
+  right: 0;
+  left: 0;
+  bottom: 0;
+} */
+
+.treeRowClose {
+  position: absolute;
+  width: 100%;
+  bottom: 10%;
+  left: 0;
+  overflow: hidden;
+  white-space: nowrap;
+
+  font-size: 6rem;
+  filter: blur(3px);
+  transform: scale(3);
+  z-index: 99;
+}
+
+.treeRowFar {
+  position: absolute;
+  width: 100%;
+  bottom: 50%;
+  left: 0;
+  overflow: hidden;
+  white-space: nowrap;
+
+  font-size: 5rem;
+  filter: blur(1px);
+  transform: scale(2);
+}
+
+.treeTrack {
+  display: flex;
+  width: max-content;
+  animation: trees-scroll 70s linear infinite;
+}
+
+.treeTrack > span {
+  display: block;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+@keyframes trees-scroll {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.treeRowClose .treeTrack {
+  animation: trees-scroll 380s linear infinite;
+}
+
+.treeRowFar .treeTrack {
+  animation: trees-scroll 440s linear infinite;
+}
+
+/* .treeRowClose {
+  font-size: 6rem;
+  margin: auto;
+  position: absolute;
+  width: 100vw;
+  overflow: hidden;
+  text-align: center;
+  bottom: 10%;
+  left: 100%;
+  animation: tree-close 21s infinite linear;
+  filter: blur(3px);
+  transform: scale(3);
+  z-index: 99;
+  overflow-y: hidden;
+  white-space: nowrap;
+}
+
+.treeRowFar {
+  font-size: 5rem;
+  margin: auto;
+  position: absolute;
+  width: 100vw;
+  overflow: hidden;
+  text-align: center;
+  bottom: 50%;
+  left: 0%;
+  animation: tree-far 27s infinite linear;
+  filter: blur(1px);
+  transform: scale(2);
+  overflow-y: hidden;
+  white-space: nowrap;
+} */
+
+/* .clouds {
+
+	margin:0; padding:0;
+	background-color:white;
+	opacity:100%;
+	z-index:99999;
+	mix-blend-mode:lighten;
+	top:0; left:0; right:0; bottom:0;
+	width:100vw;
+	height:100vh;
+	  background: 
+	linear-gradient(45deg, rgba(255,255,255,0), rgba(0,0,0,255)),
+	url(https://grainy-gradients.vercel.app/noise.svg);
+} */
+
+.stars {
+  margin: 0;
+  padding: 0;
+  background-color: white;
+  opacity: 100%;
+  z-index: 99999;
+  mix-blend-mode: lighten;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100vw;
+  height: 100vh;
+  background: linear-gradient(to bottom, white, transparent);
+}
+/* .clouds {
+  width: 300vw;
+  height: 100vh;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  left: 0;
+  position: absolute;
+  z-index: 999;
+  opacity: 100%;
+  background:
+    linear-gradient(to top, #00000000, #0000cd4a),
+    url(https://grainy-gradients.vercel.app/noise.svg);
+  filter: contrast(12000%) brightness(9000%);
+  mix-blend-mode: multiply;
+  animation: snow-scan 20s infinite linear;
+} */
+
+.christmas p {
+  margin: 0;
+  padding: 0;
+}
+@keyframes tree-close {
+  0% {
+    left: 100vw;
+  }
+  100% {
+    left: 0vw;
+  }
+}
+
+@keyframes tree-far {
+  0% {
+    left: 100vw;
+  }
+  100% {
+    left: 0vw;
+  }
+}
+
+@keyframes snow-scan {
+  0% {
+    left: 0vw;
+  }
+  100% {
+    left: -100vw;
+  }
+}
+@keyframes atmosphereGlow {
+  from {
+    opacity: 0.45;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* Tablettes */
+@media (max-width: 900px) {
+  .background {
+    background-position: center center;
+  }
+
+  .vignette {
+    box-shadow: inset 0 0 70px rgba(0, 0, 0, 0.18);
+  }
+}
+
+/* Mobiles */
+@media (max-width: 600px) {
+  .background {
+    background-position: center center;
+    background-size: cover;
+  }
+
+  .colorOverlay {
+    background: rgba(2, 45, 29, 0.18);
+  }
+
+  .snowflake:nth-child(3n) {
+    display: none;
+  }
+
+  .vignette {
+    box-shadow: inset 0 0 45px rgba(0, 0, 0, 0.16);
+  }
+}
+
+/* Respect des préférences d'accessibilité */
+@media (prefers-reduced-motion: reduce) {
+  .snowflake,
+  .lightAtmosphere {
+    animation: none !important;
+  }
+}
