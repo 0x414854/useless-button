@@ -18,7 +18,7 @@ const LEADERBOARD_TABS = ["accounts", "daily", "countries"];
 const MESSAGE_HISTORY_LIMIT = 15;
 const STORY_INTRO_LENGTH = 24;
 const PREVIOUS_STORY_INTRO_LENGTH = 20;
-const CLICK_SOUNDS = ["/audio/testSound.mp3"];
+const CLICK_SOUNDS = ["/audio/cash.mp3"];
 
 function isSeasonalSkin(skin) {
   const config = skin.config || {};
@@ -147,10 +147,9 @@ function saveMessageState(browserId, state) {
 
 function addMessageToHistory(recentMessages, id, text) {
   const normalizedText = text.trim().normalize("NFC").toLocaleLowerCase();
-  return [
-    ...recentMessages,
-    { id, text: normalizedText },
-  ].slice(-MESSAGE_HISTORY_LIMIT);
+  return [...recentMessages, { id, text: normalizedText }].slice(
+    -MESSAGE_HISTORY_LIMIT,
+  );
 }
 
 function wasRecentlyShown(recentMessages, id, text) {
@@ -2155,9 +2154,9 @@ export default function Home({ accountMode = false }) {
                         : leaderboardTab === "accounts"
                           ? entry.label || `${leaderboardText.visitor} #${rank}`
                           : entry.label ||
-                              `${leaderboardText.visitor} #${
-                                entry.visitorNumber || rank
-                              }`;
+                            `${leaderboardText.visitor} #${
+                              entry.visitorNumber || rank
+                            }`;
 
                       const count = Number(entry.clicks) || 0;
                       const isViewer = isCurrentViewer(entry, rank);
@@ -2180,7 +2179,9 @@ export default function Home({ accountMode = false }) {
                           <span className={styles.leaderboardName}>
                             {isCountryLeaderboard ? (
                               <span className={styles.leaderboardCountryInfo}>
-                                <span className={styles.leaderboardCountryTitle}>
+                                <span
+                                  className={styles.leaderboardCountryTitle}
+                                >
                                   <span className={styles.countryCode}>
                                     {entry.countryCode}
                                   </span>
